@@ -1,0 +1,6 @@
+com/bank/kyc/domain/model/RiskFactor.class
+com/bank/kyc/domain/model/KycEvent.class
+com/bank/kyc/domain/model/KycCase.class
+com/bank/kyc/domain/model/KycStatus.class
+com/bank/kyc/domain/model/RiskScore.class
+com/bank/kyc/domain/model/RiskBand.class

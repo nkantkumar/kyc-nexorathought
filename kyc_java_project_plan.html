@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KYC Project — Complete Java Blueprint</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+:root {
+  --bg: #f7f4ef;
+  --surface: #ffffff;
+  --surface2: #f0ece4;
+  --border: #e2dcd0;
+  --ink: #1a1714;
+  --ink2: #4a4440;
+  --muted: #9a8f85;
+  --accent: #c4622d;
+  --accent2: #2d6e8e;
+  --gold: #b8860b;
+  --green: #2e6b4f;
+  --line: rgba(196,98,45,0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* ── SHELL ── */
+.shell { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 280px; min-width: 280px;
+  background: var(--ink);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+}
+
+.sb-logo {
+  padding: 32px 24px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sb-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--accent);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.sb-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 700;
+  color: #fff; line-height: 1.25;
+}
+.sb-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 6px; }
+
+.sb-nav { padding: 20px 16px; flex: 1; }
+.sb-section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: rgba(255,255,255,0.3);
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 10px 8px 4px;
+}
+.sb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 6px;
+  cursor: pointer; font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  transition: all .15s; border: none;
+  background: none; width: 100%; text-align: left;
+}
+.sb-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+.sb-item.active { background: rgba(196,98,45,0.2); color: var(--accent); }
+.sb-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; opacity: 0.5; min-width: 18px;
+}
+
+.sb-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 11px; color: rgba(255,255,255,0.25);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── MAIN ── */
+.main { flex: 1; overflow-y: auto; }
+
+.page { display: none; padding: 48px 56px; max-width: 900px; }
+.page.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.ph { margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px solid var(--border); }
+.ph-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--accent);
+  letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.ph-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 38px; font-weight: 900;
+  color: var(--ink); line-height: 1.1;
+}
+.ph-sub { color: var(--ink2); margin-top: 10px; font-size: 14px; max-width: 600px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px 26px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--ink); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+/* ── BADGES ── */
+.badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; padding: 2px 8px;
+  border-radius: 4px; font-weight: 500;
+  letter-spacing: 0.04em; white-space: nowrap;
+}
+.b-rust  { background: rgba(196,98,45,0.12); color: var(--accent); border: 1px solid rgba(196,98,45,0.25); }
+.b-blue  { background: rgba(45,110,142,0.1); color: var(--accent2); border: 1px solid rgba(45,110,142,0.2); }
+.b-gold  { background: rgba(184,134,11,0.1); color: var(--gold); border: 1px solid rgba(184,134,11,0.2); }
+.b-green { background: rgba(46,107,79,0.1); color: var(--green); border: 1px solid rgba(46,107,79,0.2); }
+.b-gray  { background: var(--surface2); color: var(--ink2); border: 1px solid var(--border); }
+
+/* ── CODE ── */
+pre, code {
+  font-family: 'JetBrains Mono', monospace;
+}
+pre {
+  background: var(--ink);
+  color: #d4c9b8;
+  border-radius: 8px;
+  padding: 20px 22px;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.k  { color: #c4622d; }   /* keyword */
+.t  { color: #7ab8d4; }   /* type */
+.s  { color: #7ec99a; }   /* string */
+.c  { color: #6b6258; }   /* comment */
+.a  { color: #d4a84b; }   /* annotation */
+.n  { color: #d4c9b8; }   /* normal */
+.m  { color: #b8a0d4; }   /* method */
+
+/* ── ACCORDION ── */
+.acc { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+.acc-hdr {
+  width: 100%; background: var(--surface); border: none;
+  color: var(--ink); padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; font-size: 14px; font-weight: 500;
+  text-align: left; transition: background .15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.acc-hdr:hover { background: var(--surface2); }
+.acc-left { display: flex; align-items: center; gap: 12px; }
+.acc-arr { color: var(--muted); font-size: 12px; transition: transform .2s; }
+.acc.open .acc-arr { transform: rotate(180deg); }
+.acc-body { display: none; padding: 0 20px 18px; background: var(--surface); border-top: 1px solid var(--border); }
+.acc.open .acc-body { display: block; padding-top: 16px; }
+
+/* ── STEPS ── */
+.steps { counter-reset: st; }
+.step { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+.step-n {
+  flex-shrink: 0; width: 26px; height: 26px;
+  border-radius: 50%; background: var(--accent);
+  color: #fff; font-size: 11px; font-weight: 500;
+  font-family: 'JetBrains Mono', monospace;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-body { flex: 1; }
+.step-title { font-weight: 500; color: var(--ink); margin-bottom: 3px; font-size: 14px; }
+.step-desc { font-size: 13px; color: var(--ink2); line-height: 1.65; }
+
+/* ── PHASE TIMELINE ── */
+.phases { display: flex; flex-direction: column; gap: 0; }
+.phase {
+  display: flex; gap: 0;
+  position: relative;
+}
+.phase-line {
+  display: flex; flex-direction: column; align-items: center;
+  padding-right: 20px;
+}
+.phase-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0; margin-top: 4px;
+}
+.phase-connector {
+  width: 2px; background: var(--border);
+  flex: 1; margin: 4px 0;
+}
+.phase:last-child .phase-connector { display: none; }
+.phase-content {
+  flex: 1; padding-bottom: 28px;
+}
+.phase-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.phase-name { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 16px; }
+.phase-duration {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--muted);
+}
+
+/* ── CALLOUT BOXES ── */
+.callout {
+  border-radius: 8px; padding: 14px 16px;
+  margin: 12px 0; font-size: 13px;
+  display: flex; gap: 10px; align-items: flex-start;
+  line-height: 1.65;
+}
+.callout-tip  { background: rgba(46,107,79,0.07); border: 1px solid rgba(46,107,79,0.2); color: var(--green); }
+.callout-warn { background: rgba(184,134,11,0.07); border: 1px solid rgba(184,134,11,0.2); color: var(--gold); }
+.callout-info { background: rgba(45,110,142,0.07); border: 1px solid rgba(45,110,142,0.2); color: var(--accent2); }
+.callout-crit { background: rgba(196,98,45,0.07); border: 1px solid rgba(196,98,45,0.2); color: var(--accent); }
+
+/* ── TABLE ── */
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+th {
+  text-align: left; font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+  padding: 8px 12px; text-transform: uppercase;
+}
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--ink2); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+/* ── MODULE GRID ── */
+.module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media(max-width: 650px) { .module-grid { grid-template-columns: 1fr; } }
+.module-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 14px 16px;
+}
+.module-name { font-weight: 500; font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+.module-desc { font-size: 12px; color: var(--muted); }
+
+/* ── CHECKLIST ── */
+.checklist { list-style: none; }
+.checklist li {
+  display: flex; gap: 8px; align-items: flex-start;
+  font-size: 13px; color: var(--ink2);
+  padding: 5px 0; border-bottom: 1px solid var(--border);
+}
+.checklist li:last-child { border-bottom: none; }
+.checklist li::before { content: '✓'; color: var(--green); font-size: 12px; margin-top: 2px; flex-shrink: 0; }
+
+/* ── ARCH BOX ── */
+.arch {
+  background: var(--ink); border-radius: 8px;
+  padding: 20px 22px; font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: #8a7f74;
+  line-height: 2.1; white-space: pre;
+  overflow-x: auto; margin: 12px 0;
+}
+.arch .hl { color: #c4622d; }
+.arch .bl { color: #7ab8d4; }
+.arch .gl { color: #7ec99a; }
+
+hr.div { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+@media(max-width: 700px) {
+  .sidebar { display: none; }
+  .page { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-eyebrow">Java · Banking · KYC</div>
+    <div class="sb-title">KYC System Blueprint</div>
+    <div class="sb-sub">Production-grade · Compliance-first</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section-label">Planning</div>
+    <button class="sb-item active" onclick="show('overview')"><span class="sb-num">01</span>Project overview</button>
+    <button class="sb-item" onclick="show('phases')"><span class="sb-num">02</span>Delivery phases</button>
+    <button class="sb-item" onclick="show('modules')"><span class="sb-num">03</span>Module breakdown</button>
+
+    <div class="sb-section-label">Architecture</div>
+    <button class="sb-item" onclick="show('arch')"><span class="sb-num">04</span>System architecture</button>
+    <button class="sb-item" onclick="show('schema')"><span class="sb-num">05</span>Database schema</button>
+    <button class="sb-item" onclick="show('statemachine')"><span class="sb-num">06</span>State machine</button>
+
+    <div class="sb-section-label">Implementation</div>
+    <button class="sb-item" onclick="show('domain')"><span class="sb-num">07</span>Domain model</button>
+    <button class="sb-item" onclick="show('services')"><span class="sb-num">08</span>Core services</button>
+    <button class="sb-item" onclick="show('api')"><span class="sb-num">09</span>REST API design</button>
+    <button class="sb-item" onclick="show('security')"><span class="sb-num">10</span>Security & compliance</button>
+    <button class="sb-item" onclick="show('async')"><span class="sb-num">11</span>Async & retry</button>
+    <button class="sb-item" onclick="show('testing')"><span class="sb-num">12</span>Testing strategy</button>
+
+    <div class="sb-section-label">Operations</div>
+    <button class="sb-item" onclick="show('cicd')"><span class="sb-num">13</span>CI/CD pipeline</button>
+    <button class="sb-item" onclick="show('observability')"><span class="sb-num">14</span>Observability</button>
+    <button class="sb-item" onclick="show('checklist')"><span class="sb-num">15</span>Compliance checklist</button>
+  </nav>
+  <div class="sb-footer">v1.0 · Java 21 · Spring Boot 3.x</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ══════════════════ 01 OVERVIEW ══════════════════ -->
+<div class="page active" id="page-overview">
+  <div class="ph">
+    <div class="ph-tag">Section 01 — Overview</div>
+    <div class="ph-title">Project Overview</div>
+    <div class="ph-sub">Full scope, tech stack, team structure, and non-negotiable principles for a production KYC system in Java.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Core technology stack <span class="badge b-rust">Java 21</span></div>
+    <table>
+      <thead><tr><th>Layer</th><th>Technology</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>Language</td><td><strong>Java 21</strong> (LTS)</td><td>Virtual threads (Project Loom) for high I/O concurrency, records for immutable domain objects, sealed classes for state modelling</td></tr>
+        <tr><td>Framework</td><td><strong>Spring Boot 3.3</strong></td><td>Spring Security, Spring State Machine, Spring Batch, Spring Data JPA — all production-proven in banking</td></tr>
+        <tr><td>Build</td><td><strong>Maven</strong> (multi-module)</td><td>Clear module boundaries, enforced dependency management, standard in enterprise banking</td></tr>
+        <tr><td>Primary DB</td><td><strong>PostgreSQL 16</strong></td><td>ACID, RLS for multi-tenancy, JSONB for document metadata, native UUID support</td></tr>
+        <tr><td>Cache</td><td><strong>Redis 7</strong></td><td>Session tokens, rate limiting, sanctions list cache, idempotency key store</td></tr>
+        <tr><td>Object Store</td><td><strong>MinIO</strong></td><td>On-premise S3-compatible, document storage with AES-256 encryption</td></tr>
+        <tr><td>Messaging</td><td><strong>Apache Kafka 3</strong></td><td>Event backbone, outbox pattern, audit event stream</td></tr>
+        <tr><td>OCR</td><td><strong>Tesseract 5 + LayoutLM</strong></td><td>On-premise document extraction, no data leaves the boundary</td></tr>
+        <tr><td>API Docs</td><td><strong>OpenAPI 3 / Springdoc</strong></td><td>Auto-generated, versioned, machine-readable for agency integration</td></tr>
+        <tr><td>Auth</td><td><strong>Keycloak</strong></td><td>On-premise OAuth2/OIDC, RBAC for compliance officers, mTLS support</td></tr>
+        <tr><td>Secrets</td><td><strong>HashiCorp Vault</strong></td><td>Dynamic DB credentials, document encryption keys, API key rotation</td></tr>
+        <tr><td>Observability</td><td><strong>Micrometer + Prometheus + Grafana + Loki</strong></td><td>Full on-premise observability stack</td></tr>
+        <tr><td>Containers</td><td><strong>Docker + Kubernetes</strong></td><td>Namespace isolation per environment, resource quotas</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Five non-negotiable architectural principles</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-body"><div class="step-title">Auditability by design</div><div class="step-desc">Every state change, every decision, every document access is an immutable event. No UPDATE on audit-relevant data — append only. Regulators will request a complete timeline.</div></div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-body"><div class="step-title">Correctness over availability</div><div class="step-desc">A KYC approval decision must be correct. When in doubt, escalate to human review rather than auto-approve. A timeout is preferable to a wrong decision.</div></div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-body"><div class="step-title">Data sovereignty</div><div class="step-desc">Customer documents, biometrics, and PII never leave the regulated boundary. On-premise OCR, on-premise object storage, no third-party cloud calls for primary data.</div></div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-body"><div class="step-title">Explainability</div><div class="step-desc">Every risk score must have human-readable contributing factors. Regulators and compliance officers must understand why a decision was made — not just that it was.</div></div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-body"><div class="step-title">Idempotency everywhere</div><div class="step-desc">Every external call, every document submission, every API endpoint is idempotent. Network failures should never cause duplicate records or double-processing.</div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Maven multi-module structure</div>
+    <pre><span class="c">kyc-platform/</span>
+├── <span class="k">kyc-parent</span>/                    <span class="c">← BOM, shared dependency management</span>
+├── <span class="k">kyc-domain</span>/                    <span class="c">← Pure domain model, no Spring deps</span>
+│   └── src/main/java/
+│       └── com.bank.kyc.domain/
+│           ├── model/             <span class="c">← KycCase, Document, RiskScore (records)</span>
+│           ├── event/             <span class="c">← KycCaseCreated, DocumentUploaded, etc.</span>
+│           └── exception/
+├── <span class="k">kyc-application</span>/               <span class="c">← Use cases / application services</span>
+│   └── com.bank.kyc.application/
+│       ├── port/in/               <span class="c">← Inbound ports (use case interfaces)</span>
+│       ├── port/out/              <span class="c">← Outbound ports (repository interfaces)</span>
+│       └── service/               <span class="c">← Use case implementations</span>
+├── <span class="k">kyc-infrastructure</span>/            <span class="c">← Spring, JPA, Kafka, MinIO adapters</span>
+├── <span class="k">kyc-api</span>/                       <span class="c">← REST controllers, DTOs, OpenAPI spec</span>
+├── <span class="k">kyc-document-service</span>/          <span class="c">← OCR, document extraction</span>
+├── <span class="k">kyc-checks-service</span>/            <span class="c">← Sanctions, PEP, adverse media</span>
+├── <span class="k">kyc-risk-service</span>/              <span class="c">← Risk scoring engine</span>
+├── <span class="k">kyc-case-management</span>/           <span class="c">← Compliance officer workflow + UI API</span>
+├── <span class="k">kyc-batch</span>/                     <span class="c">← Spring Batch: re-KYC, sanctions refresh</span>
+└── <span class="k">kyc-notification</span>/             <span class="c">← Email/SMS notifications</span></pre>
+    <div class="callout callout-info"><span>ℹ</span><span>This is Hexagonal Architecture (Ports & Adapters). The domain module has zero framework dependencies — it's pure Java. This makes testing trivial and ensures business logic is never polluted by infrastructure concerns.</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════ 02 PHASES ══════════════════ -->
+<div class="page" id="page-phases">
+  <div class="ph">
+    <div class="ph-tag">Section 02 — Delivery</div>
+    <div class="ph-title">Delivery Phases</div>
+    <div class="ph-sub">A 6-phase plan from foundation to production. Each phase is independently deployable and testable.</div>
+  </div>
+
+  <div class="phases">
+    <div class="phase">
+      <div class="phase-line"><div class="phase-dot"></div><div class="phase-connector"></div></div>
+      <div class="phase-content">
+        <div class="phase-head"><div class="phase-name">Phase 1 — Foundation</div><span class="badge b-gray">Weeks 1–3</span></div>
+        <div class="card">
+          <ul class="checklist">
+            <li>Maven multi-module parent POM with dependency management (Spring Boot BOM, Kafka, PostgreSQL, Vault)</li>
+            <li>Domain model: KycCase, Document, RiskScore as Java records</li>
+            <li>KycStatus enum + KycEvent enum (state machine inputs)</li>
+            <li>PostgreSQL schema: kyc_cases, kyc_documents, kyc_state_transitions, kyc_tasks, outbox</li>
+            <li>Flyway migrations setup — versioned SQL, checksum validation</li>
+            <li>Keycloak setup: realms, client apps, roles (COMPLIANCE_OFFICER, ANALYST, ADMIN, CUSTOMER)</li>
+            <li>HashiCorp Vault: AppRole auth, dynamic PostgreSQL credentials, MinIO access keys</li>
+            <li>Docker Compose for local dev: Postgres, Redis, Kafka, Keycloak, Vault, MinIO</li>
+            <li>GitHub Actions CI: compile, unit test, checkstyle on every PR</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-line"><div class="phase-dot"></div><div class="phase-connector"></div></div>
+      <div class="phase-content">
+        <div class="phase-head"><div class="phase-name">Phase 2 — Case Lifecycle</div><span class="badge b-rust">Weeks 4–7</span></div>
+        <div class="card">
+          <ul class="checklist">
+            <li>Spring State Machine configuration: all states, transitions, guards, actions</li>
+            <li>KycCaseService: create, transition, rehydrate from DB</li>
+            <li>Optimistic locking on kyc_cases (version column)</li>
+            <li>Outbox pattern: KafkaOutboxPublisher polling every 5 seconds</li>
+            <li>REST API: POST /cases, GET /cases/{id}, GET /cases/{id}/history</li>
+            <li>Idempotency key middleware — Redis-backed, 24h TTL</li>
+            <li>Integration tests: Testcontainers (Postgres + Kafka + Redis)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-line"><div class="phase-dot"></div><div class="phase-connector"></div></div>
+      <div class="phase-content">
+        <div class="phase-head"><div class="phase-name">Phase 3 — Document Processing</div><span class="badge b-blue">Weeks 8–11</span></div>
+        <div class="card">
+          <ul class="checklist">
+            <li>MinIO client: encrypted upload, presigned URL generation, virus scan hook</li>
+            <li>Document service: multipart upload → MinIO → metadata to PostgreSQL</li>
+            <li>OCR pipeline: Tesseract wrapper via ProcessBuilder, MRZ parser</li>
+            <li>Document type classifier: passport, national ID, utility bill, corporate doc</li>
+            <li>Extracted field validator: expiry date, name match against application, MRZ checksum</li>
+            <li>Async task queue: kyc_tasks table + scheduled poller (30s interval)</li>
+            <li>Retry with exponential backoff: RetryTemplate from Spring Retry</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-line"><div class="phase-dot"></div><div class="phase-connector"></div></div>
+      <div class="phase-content">
+        <div class="phase-head"><div class="phase-name">Phase 4 — Checks & Risk Scoring</div><span class="badge b-gold">Weeks 12–15</span></div>
+        <div class="card">
+          <ul class="checklist">
+            <li>Sanctions screening: OFAC SDN list loader → Redis cache → fuzzy name match (Jaro-Winkler)</li>
+            <li>PEP list integration: local database of politically exposed persons</li>
+            <li>Adverse media screening: configurable RSS/API feeds, keyword matching</li>
+            <li>Risk scoring engine: rule-based weighted score → explainability map</li>
+            <li>RiskDecision: AUTO_APPROVE / REFER_TO_HUMAN / AUTO_REJECT thresholds</li>
+            <li>CheckOrchestrator: parallel execution of all checks (CompletableFuture)</li>
+            <li>Checks results persisted to kyc_checks table with full detail</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-line"><div class="phase-dot"></div><div class="phase-connector"></div></div>
+      <div class="phase-content">
+        <div class="phase-head"><div class="phase-name">Phase 5 — Case Management & Human Review</div><span class="badge b-green">Weeks 16–19</span></div>
+        <div class="card">
+          <ul class="checklist">
+            <li>Review queue API: GET /review-queue with SLA-aware priority ordering</li>
+            <li>Case assignment: manual assign + auto round-robin to available officers</li>
+            <li>Decision API: POST /cases/{id}/decision — APPROVED/REJECTED/ESCALATED + mandatory reason</li>
+            <li>SLA breach alerting: scheduled check, Kafka alert event, Prometheus metric</li>
+            <li>Document viewer API: presigned URL generation with 15-minute expiry</li>
+            <li>React case management UI (separate frontend module)</li>
+            <li>Audit log viewer: paginated, filterable, exportable to PDF</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-line"><div class="phase-dot"></div><div class="phase-connector"></div></div>
+      <div class="phase-content">
+        <div class="phase-head"><div class="phase-name">Phase 6 — Batch, Ops & Hardening</div><span class="badge b-rust">Weeks 20–24</span></div>
+        <div class="card">
+          <ul class="checklist">
+            <li>Spring Batch: nightly sanctions list refresh job</li>
+            <li>Spring Batch: annual re-KYC trigger — identify expired cases, create renewal workflows</li>
+            <li>Full observability: Prometheus metrics, Grafana dashboards, Loki log aggregation</li>
+            <li>Performance testing: Gatling scripts, 1000 concurrent onboarding simulations</li>
+            <li>Penetration test: OWASP ZAP scan, third-party pen test for regulated environment</li>
+            <li>Disaster recovery runbook: failover procedure, RTO/RPO validation</li>
+            <li>Regulatory audit package: data flows, retention policy doc, DPIA (Data Protection Impact Assessment)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 03 MODULES ══════════════════ -->
+<div class="page" id="page-modules">
+  <div class="ph">
+    <div class="ph-tag">Section 03 — Modules</div>
+    <div class="ph-title">Module Breakdown</div>
+    <div class="ph-sub">Each module's responsibility, dependencies, and key Spring components.</div>
+  </div>
+
+  <div class="module-grid" style="margin-bottom:16px">
+    <div class="module-card">
+      <div class="module-name">kyc-domain</div>
+      <div class="module-desc">Zero dependencies. Java records, enums, domain exceptions. The heart of the system.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-application</div>
+      <div class="module-desc">Use cases. Depends only on kyc-domain. All business rules live here.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-infrastructure</div>
+      <div class="module-desc">JPA repos, Kafka producers/consumers, MinIO adapter, Redis adapter, Vault config.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-api</div>
+      <div class="module-desc">REST controllers, DTOs, OpenAPI annotations, request validation, error handling.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-document-service</div>
+      <div class="module-desc">Tesseract OCR integration, document classification, field extraction, MRZ parsing.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-checks-service</div>
+      <div class="module-desc">Sanctions, PEP, adverse media checks. Fuzzy name matching. Parallel execution.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-risk-service</div>
+      <div class="module-desc">Weighted rule engine, risk score computation, explainability report generation.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-case-management</div>
+      <div class="module-desc">Review queue, assignment logic, officer decisions, SLA tracking, escalation.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-batch</div>
+      <div class="module-desc">Spring Batch jobs: sanctions refresh, re-KYC trigger, data quality checks.</div>
+    </div>
+    <div class="module-card">
+      <div class="module-name">kyc-notification</div>
+      <div class="module-desc">Email/SMS on case status changes. Kafka consumer. Template-based. Idempotent.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Key Spring dependencies per module</div>
+    <pre><span class="c">&lt;!-- kyc-parent/pom.xml — BOM definition --&gt;</span>
+<span class="k">&lt;dependencyManagement&gt;</span>
+  <span class="k">&lt;dependencies&gt;</span>
+    <span class="c">&lt;!-- Spring Boot BOM --&gt;</span>
+    <span class="k">&lt;dependency&gt;</span>
+      <span class="t">&lt;groupId&gt;</span>org.springframework.boot<span class="t">&lt;/groupId&gt;</span>
+      <span class="t">&lt;artifactId&gt;</span>spring-boot-dependencies<span class="t">&lt;/artifactId&gt;</span>
+      <span class="t">&lt;version&gt;</span>${spring-boot.version}<span class="t">&lt;/version&gt;</span>
+      <span class="t">&lt;type&gt;</span>pom<span class="t">&lt;/type&gt;</span> <span class="t">&lt;scope&gt;</span>import<span class="t">&lt;/scope&gt;</span>
+    <span class="k">&lt;/dependency&gt;</span>
+  <span class="k">&lt;/dependencies&gt;</span>
+<span class="k">&lt;/dependencyManagement&gt;</span>
+
+<span class="c">&lt;!-- kyc-infrastructure deps --&gt;</span>
+spring-boot-starter-data-jpa
+spring-boot-starter-data-redis
+spring-kafka
+spring-vault-core
+io.minio:minio
+org.flywaydb:flyway-core
+org.postgresql:postgresql
+
+<span class="c">&lt;!-- kyc-api deps --&gt;</span>
+spring-boot-starter-web
+spring-boot-starter-security
+spring-boot-starter-oauth2-resource-server
+org.springdoc:springdoc-openapi-starter-webmvc-ui
+spring-boot-starter-validation
+
+<span class="c">&lt;!-- kyc-application deps --&gt;</span>
+spring-statemachine-core
+spring-retry
+
+<span class="c">&lt;!-- kyc-batch deps --&gt;</span>
+spring-boot-starter-batch
+spring-boot-starter-quartz</pre>
+  </div>
+</div>
+
+<!-- ══════════════════ 04 ARCHITECTURE ══════════════════ -->
+<div class="page" id="page-arch">
+  <div class="ph">
+    <div class="ph-tag">Section 04 — Architecture</div>
+    <div class="ph-title">System Architecture</div>
+    <div class="ph-sub">Request flow, service interactions, and data paths across the full KYC platform.</div>
+  </div>
+
+  <div class="arch">
+<span class="c">Customer / Officer (Browser / Mobile)</span>
+           │
+  <span class="hl">┌──────────────────────────────┐</span>
+  <span class="hl">│        API Gateway            │</span>  ← nginx / Kong
+  <span class="hl">│  Rate limiting · WAF · mTLS   │</span>
+  <span class="hl">└──────────────┬───────────────┘</span>
+                 │
+  <span class="bl">┌──────────────▼───────────────┐</span>
+  <span class="bl">│       Keycloak (OAuth2)       │</span>  ← JWT issuance, RBAC
+  <span class="bl">└──────────────┬───────────────┘</span>
+                 │  Bearer token validated
+  <span class="hl">┌──────────────▼───────────────┐</span>
+  <span class="hl">│      KYC Orchestration        │</span>  ← kyc-api + kyc-application
+  <span class="hl">│   Spring Boot · Port 8080     │</span>
+  <span class="hl">└──┬───────┬──────┬─────────────┘</span>
+     │       │      │
+  <span class="gl">OCR    Checks  Risk</span>    <span class="c">← async via Kafka events + kyc_tasks</span>
+  <span class="gl">Svc    Svc     Svc</span>
+     │       │      │  results published back to Kafka
+  <span class="hl">┌──▼───────▼──────▼─────────────┐</span>
+  <span class="hl">│         Kafka Event Bus        │</span>
+  <span class="hl">│  kyc.case.*  kyc.document.*   │</span>
+  <span class="hl">│  kyc.checks.* kyc.risk.*      │</span>
+  <span class="hl">└────┬──────────┬────────────────┘</span>
+       │          │
+  <span class="bl">Audit Store  Notification</span>
+  <span class="bl">(Append-only  Svc (Email/SMS)</span>
+  <span class="bl"> event log)</span>
+
+<span class="c">Data stores:</span>
+  <span class="gl">PostgreSQL</span>  ← cases, documents meta, tasks, outbox, state log
+  <span class="gl">Redis</span>       ← idempotency keys, sanctions cache, session state
+  <span class="gl">MinIO</span>       ← encrypted document images (never in DB)
+  <span class="gl">Vault</span>       ← all secrets, dynamic DB credentials</div>
+
+  <div class="card">
+    <div class="card-title">Hexagonal architecture — dependency rule</div>
+    <pre><span class="c">// CORRECT — domain has no infrastructure deps</span>
+<span class="c">// kyc-domain/src/main/java/com/bank/kyc/domain/model/KycCase.java</span>
+
+<span class="k">public record</span> <span class="t">KycCase</span>(
+    <span class="t">UUID</span>        id,
+    <span class="t">UUID</span>        customerId,
+    <span class="t">KycStatus</span>   status,
+    <span class="t">RiskScore</span>   riskScore,
+    <span class="t">UUID</span>        assignedTo,
+    <span class="t">Instant</span>     createdAt,
+    <span class="t">Instant</span>     updatedAt,
+    <span class="t">int</span>         version
+) {
+    <span class="k">public</span> <span class="t">boolean</span> <span class="m">requiresHumanReview</span>() {
+        <span class="k">return</span> status == KycStatus.PENDING_REVIEW
+            || status == KycStatus.ESCALATED;
+    }
+    <span class="k">public</span> <span class="t">boolean</span> <span class="m">isTerminal</span>() {
+        <span class="k">return</span> status == KycStatus.APPROVED
+            || status == KycStatus.REJECTED;
+    }
+}
+
+<span class="c">// Port — outbound (kyc-application defines, kyc-infrastructure implements)</span>
+<span class="k">public interface</span> <span class="t">KycCaseRepository</span> {
+    <span class="t">KycCase</span>           <span class="m">save</span>(<span class="t">KycCase</span> kycCase);
+    <span class="t">Optional&lt;KycCase&gt;</span> <span class="m">findById</span>(<span class="t">UUID</span> id);
+    <span class="t">List&lt;KycCase&gt;</span>     <span class="m">findPendingReview</span>(<span class="t">UUID</span> officerId, <span class="t">Pageable</span> pageable);
+}</pre>
+  </div>
+</div>
+
+<!-- ══════════════════ 05 SCHEMA ══════════════════ -->
+<div class="page" id="page-schema">
+  <div class="ph">
+    <div class="ph-tag">Section 05 — Database</div>
+    <div class="ph-title">Database Schema</div>
+    <div class="ph-sub">Full PostgreSQL schema with RLS, audit columns, and Flyway migration structure.</div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">V1</span>kyc_cases — core case table</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="c">-- V1__create_kyc_cases.sql</span>
+<span class="k">CREATE TABLE</span> kyc_cases (
+    id              <span class="t">UUID</span>         <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    customer_id     <span class="t">UUID</span>         <span class="k">NOT NULL</span>,
+    status          <span class="t">TEXT</span>         <span class="k">NOT NULL DEFAULT</span> <span class="s">'SUBMITTED'</span>,
+    risk_score      <span class="t">NUMERIC(5,2)</span>,
+    risk_band       <span class="t">TEXT</span>,        <span class="c">-- LOW / MEDIUM / HIGH / VERY_HIGH</span>
+    assigned_to     <span class="t">UUID</span>,        <span class="c">-- compliance officer user_id</span>
+    sla_deadline    <span class="t">TIMESTAMPTZ</span>,
+    rejection_reason <span class="t">TEXT</span>,
+    tenant_id       <span class="t">UUID</span>         <span class="k">NOT NULL</span>,
+    created_at      <span class="t">TIMESTAMPTZ</span>  <span class="k">NOT NULL DEFAULT</span> now(),
+    updated_at      <span class="t">TIMESTAMPTZ</span>  <span class="k">NOT NULL DEFAULT</span> now(),
+    version         <span class="t">INTEGER</span>      <span class="k">NOT NULL DEFAULT</span> 1,
+
+    <span class="k">CONSTRAINT</span> kyc_cases_status_check
+        <span class="k">CHECK</span> (status <span class="k">IN</span> (
+            <span class="s">'SUBMITTED'</span>, <span class="s">'DOCUMENTS_RECEIVED'</span>, <span class="s">'CHECKS_IN_PROGRESS'</span>,
+            <span class="s">'PENDING_REVIEW'</span>, <span class="s">'APPROVED'</span>, <span class="s">'REJECTED'</span>, <span class="s">'ESCALATED'</span>,
+            <span class="s">'EXPIRED'</span>, <span class="s">'WITHDRAWN'</span>
+        ))
+);
+
+<span class="k">CREATE INDEX</span> idx_kyc_cases_customer    <span class="k">ON</span> kyc_cases(customer_id);
+<span class="k">CREATE INDEX</span> idx_kyc_cases_status      <span class="k">ON</span> kyc_cases(status, tenant_id);
+<span class="k">CREATE INDEX</span> idx_kyc_cases_assigned    <span class="k">ON</span> kyc_cases(assigned_to) <span class="k">WHERE</span> assigned_to <span class="k">IS NOT NULL</span>;
+<span class="k">CREATE INDEX</span> idx_kyc_cases_sla         <span class="k">ON</span> kyc_cases(sla_deadline) <span class="k">WHERE</span> status = <span class="s">'PENDING_REVIEW'</span>;
+
+<span class="c">-- Row Level Security — prevents cross-tenant data access</span>
+<span class="k">ALTER TABLE</span> kyc_cases <span class="k">ENABLE ROW LEVEL SECURITY</span>;
+<span class="k">CREATE POLICY</span> tenant_isolation <span class="k">ON</span> kyc_cases
+    <span class="k">USING</span> (tenant_id = current_setting(<span class="s">'app.current_tenant'</span>)::<span class="t">UUID</span>);</pre>
+    </div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">V2</span>kyc_documents — document metadata</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="k">CREATE TABLE</span> kyc_documents (
+    id              <span class="t">UUID</span>         <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    case_id         <span class="t">UUID</span>         <span class="k">NOT NULL REFERENCES</span> kyc_cases(id),
+    doc_type        <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,  <span class="c">-- PASSPORT | NATIONAL_ID | UTILITY_BILL</span>
+    file_name       <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,
+    minio_key       <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,  <span class="c">-- object store key, NOT the URL</span>
+    content_hash    <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,  <span class="c">-- SHA-256 of original file</span>
+    file_size_bytes <span class="t">BIGINT</span>       <span class="k">NOT NULL</span>,
+    mime_type       <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,
+    extracted_data  <span class="t">JSONB</span>,                  <span class="c">-- OCR output: {name, dob, expiry, mrz, ...}</span>
+    extraction_status <span class="t">TEXT</span>       <span class="k">NOT NULL DEFAULT</span> <span class="s">'PENDING'</span>,
+    virus_scan_status <span class="t">TEXT</span>       <span class="k">NOT NULL DEFAULT</span> <span class="s">'PENDING'</span>,
+    uploaded_by     <span class="t">UUID</span>         <span class="k">NOT NULL</span>,
+    uploaded_at     <span class="t">TIMESTAMPTZ</span>  <span class="k">NOT NULL DEFAULT</span> now(),
+    expires_at      <span class="t">DATE</span>,                   <span class="c">-- document expiry from extracted data</span>
+    tenant_id       <span class="t">UUID</span>         <span class="k">NOT NULL</span>
+);
+
+<span class="c">-- Never store raw files in DB. minio_key is the reference.</span>
+<span class="c">-- extracted_data is JSONB for flexibility across doc types.</span></pre>
+    </div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">V3</span>kyc_state_transitions — immutable audit log</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="k">CREATE TABLE</span> kyc_state_transitions (
+    id              <span class="t">UUID</span>         <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    case_id         <span class="t">UUID</span>         <span class="k">NOT NULL REFERENCES</span> kyc_cases(id),
+    from_status     <span class="t">TEXT</span>,
+    to_status       <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,
+    event           <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,   <span class="c">-- KycEvent enum value</span>
+    triggered_by    <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,   <span class="c">-- 'SYSTEM' | user UUID</span>
+    reason          <span class="t">TEXT</span>,                    <span class="c">-- mandatory for human decisions</span>
+    metadata        <span class="t">JSONB</span>,                  <span class="c">-- risk score snapshot, check results, etc.</span>
+    occurred_at     <span class="t">TIMESTAMPTZ</span>  <span class="k">NOT NULL DEFAULT</span> now()
+);
+
+<span class="c">-- This table is append-only. Grant INSERT only, no UPDATE/DELETE.</span>
+<span class="k">REVOKE UPDATE, DELETE ON</span> kyc_state_transitions <span class="k">FROM</span> kyc_app_user;
+
+<span class="k">CREATE INDEX</span> idx_transitions_case <span class="k">ON</span> kyc_state_transitions(case_id, occurred_at);</pre>
+    </div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-blue">V4</span>kyc_tasks + outbox tables</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="c">-- Retry queue for async tasks (replaces Temporal)</span>
+<span class="k">CREATE TABLE</span> kyc_tasks (
+    id              <span class="t">UUID</span>         <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    case_id         <span class="t">UUID</span>         <span class="k">NOT NULL REFERENCES</span> kyc_cases(id),
+    task_type       <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,  <span class="c">-- OCR | SANCTIONS | PEP | RISK_SCORE</span>
+    status          <span class="t">TEXT</span>         <span class="k">NOT NULL DEFAULT</span> <span class="s">'PENDING'</span>,
+    payload         <span class="t">JSONB</span>        <span class="k">NOT NULL</span>,
+    retry_count     <span class="t">INTEGER</span>      <span class="k">NOT NULL DEFAULT</span> 0,
+    max_retries     <span class="t">INTEGER</span>      <span class="k">NOT NULL DEFAULT</span> 5,
+    next_retry_at   <span class="t">TIMESTAMPTZ</span>  <span class="k">NOT NULL DEFAULT</span> now(),
+    error_detail    <span class="t">TEXT</span>,
+    created_at      <span class="t">TIMESTAMPTZ</span>  <span class="k">NOT NULL DEFAULT</span> now(),
+    completed_at    <span class="t">TIMESTAMPTZ</span>
+);
+
+<span class="c">-- Outbox pattern — atomic event publishing</span>
+<span class="k">CREATE TABLE</span> outbox_events (
+    id              <span class="t">UUID</span>         <span class="k">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+    aggregate_id    <span class="t">UUID</span>         <span class="k">NOT NULL</span>,  <span class="c">-- case_id</span>
+    event_type      <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,
+    payload         <span class="t">JSONB</span>        <span class="k">NOT NULL</span>,
+    kafka_topic     <span class="t">TEXT</span>         <span class="k">NOT NULL</span>,
+    created_at      <span class="t">TIMESTAMPTZ</span>  <span class="k">NOT NULL DEFAULT</span> now(),
+    published_at    <span class="t">TIMESTAMPTZ</span>
+);
+
+<span class="k">CREATE INDEX</span> idx_outbox_unpublished <span class="k">ON</span> outbox_events(created_at)
+    <span class="k">WHERE</span> published_at <span class="k">IS NULL</span>;</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 06 STATE MACHINE ══════════════════ -->
+<div class="page" id="page-statemachine">
+  <div class="ph">
+    <div class="ph-tag">Section 06 — Workflow</div>
+    <div class="ph-title">State Machine</div>
+    <div class="ph-sub">Spring State Machine configuration, guards, actions, and persistence.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">KYC state flow</div>
+    <div class="arch" style="font-size:11px">
+SUBMITTED
+  │  event: DOCUMENTS_UPLOADED
+  │  action: triggerVirusScan, triggerOcr
+  ▼
+DOCUMENTS_RECEIVED
+  │  event: OCR_COMPLETE
+  │  action: triggerChecks (sanctions + PEP + adverse media — parallel)
+  ▼
+CHECKS_IN_PROGRESS
+  │  event: CHECKS_COMPLETE
+  ├──[guard: riskScore &lt; LOW_THRESHOLD]─────────────→ <span class="gl">AUTO_APPROVED</span>
+  ├──[guard: riskScore &gt;= HIGH_THRESHOLD]──────────→ <span class="hl">AUTO_REJECTED</span>
+  └──[guard: else] ─────────────────────────────────→ PENDING_REVIEW
+                                                           │
+                                                     human officer
+                                                           │
+                                         ┌─────────────────┼──────────────────┐
+                                         ▼                 ▼                  ▼
+                                     <span class="gl">APPROVED</span>        <span class="hl">REJECTED</span>         ESCALATED
+                                                                              │
+                                                                      senior officer
+                                                                              │
+                                                                   <span class="gl">APPROVED</span> / <span class="hl">REJECTED</span>
+
+Any state → WITHDRAWN  (customer withdraws application)
+Any state → EXPIRED    (SLA deadline breached without decision)</div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">Java</span>StateMachineConfig.java</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@Configuration</span>
+<span class="a">@EnableStateMachine</span>
+<span class="k">public class</span> <span class="t">KycStateMachineConfig</span>
+    <span class="k">extends</span> <span class="t">StateMachineConfigurerAdapter</span>&lt;<span class="t">KycStatus</span>, <span class="t">KycEvent</span>&gt; {
+
+  <span class="a">@Override</span>
+  <span class="k">public void</span> <span class="m">configure</span>(<span class="t">StateMachineStateConfigurer</span>&lt;<span class="t">KycStatus</span>, <span class="t">KycEvent</span>&gt; states)
+      <span class="k">throws</span> <span class="t">Exception</span> {
+    states.withStates()
+      .initial(<span class="t">KycStatus</span>.SUBMITTED)
+      .states(<span class="t">EnumSet</span>.allOf(<span class="t">KycStatus</span>.class))
+      .end(<span class="t">KycStatus</span>.APPROVED)
+      .end(<span class="t">KycStatus</span>.REJECTED)
+      .end(<span class="t">KycStatus</span>.WITHDRAWN)
+      .end(<span class="t">KycStatus</span>.EXPIRED);
+  }
+
+  <span class="a">@Override</span>
+  <span class="k">public void</span> <span class="m">configure</span>(
+      <span class="t">StateMachineTransitionConfigurer</span>&lt;<span class="t">KycStatus</span>, <span class="t">KycEvent</span>&gt; transitions)
+      <span class="k">throws</span> <span class="t">Exception</span> {
+    transitions
+      <span class="c">// Customer uploads documents</span>
+      .withExternal()
+        .source(SUBMITTED).target(DOCUMENTS_RECEIVED)
+        .event(<span class="t">KycEvent</span>.DOCUMENTS_UPLOADED)
+        .action(<span class="m">triggerDocumentProcessingAction</span>())
+      .and()
+      <span class="c">// OCR + validation complete</span>
+      .withExternal()
+        .source(DOCUMENTS_RECEIVED).target(CHECKS_IN_PROGRESS)
+        .event(<span class="t">KycEvent</span>.OCR_COMPLETE)
+        .action(<span class="m">triggerChecksAction</span>())
+      .and()
+      <span class="c">// Auto-approve: low risk, all checks clear</span>
+      .withExternal()
+        .source(CHECKS_IN_PROGRESS).target(AUTO_APPROVED)
+        .event(<span class="t">KycEvent</span>.CHECKS_COMPLETE)
+        .guard(<span class="m">lowRiskGuard</span>())
+        .action(<span class="m">autoApproveAction</span>())
+      .and()
+      <span class="c">// Refer to human: medium risk</span>
+      .withExternal()
+        .source(CHECKS_IN_PROGRESS).target(PENDING_REVIEW)
+        .event(<span class="t">KycEvent</span>.CHECKS_COMPLETE)
+        .guard(<span class="m">mediumRiskGuard</span>())
+        .action(<span class="m">assignReviewAction</span>())
+      .and()
+      <span class="c">// Officer approves</span>
+      .withExternal()
+        .source(PENDING_REVIEW).target(APPROVED)
+        .event(<span class="t">KycEvent</span>.OFFICER_APPROVED)
+        .action(<span class="m">recordDecisionAction</span>())
+      .and()
+      <span class="c">// Officer rejects</span>
+      .withExternal()
+        .source(PENDING_REVIEW).target(REJECTED)
+        .event(<span class="t">KycEvent</span>.OFFICER_REJECTED)
+        .action(<span class="m">recordDecisionAction</span>());
+  }
+
+  <span class="c">// Guard: risk score below auto-approve threshold</span>
+  <span class="k">private</span> <span class="t">Guard</span>&lt;<span class="t">KycStatus</span>, <span class="t">KycEvent</span>&gt; <span class="m">lowRiskGuard</span>() {
+    <span class="k">return</span> ctx -> {
+      <span class="t">RiskScore</span> score = (<span class="t">RiskScore</span>) ctx.getExtendedState()
+          .getVariables().get(<span class="s">"riskScore"</span>);
+      <span class="k">return</span> score != <span class="k">null</span> && score.value().compareTo(<span class="t">LOW_THRESHOLD</span>) &lt; 0
+          && !score.hasSanctionsHit() && !score.hasPepHit();
+    };
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-blue">Java</span>KycCaseService.java — durable transitions</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@Service</span>
+<span class="a">@RequiredArgsConstructor</span>
+<span class="k">public class</span> <span class="t">KycCaseService</span> {
+
+  <span class="k">private final</span> <span class="t">KycCaseRepository</span>      caseRepository;
+  <span class="k">private final</span> <span class="t">KycTransitionRepository</span>  transitionRepository;
+  <span class="k">private final</span> <span class="t">OutboxRepository</span>         outboxRepository;
+  <span class="k">private final</span> <span class="t">StateMachineFactory</span>&lt;<span class="t">KycStatus</span>, <span class="t">KycEvent</span>&gt; smFactory;
+
+  <span class="a">@Transactional</span>
+  <span class="k">public</span> <span class="t">KycCase</span> <span class="m">applyEvent</span>(<span class="t">UUID</span> caseId, <span class="t">KycEvent</span> event,
+                              <span class="t">String</span> triggeredBy, <span class="t">String</span> reason,
+                              <span class="t">Map</span>&lt;<span class="t">String</span>, <span class="t">Object</span>&gt; metadata) {
+
+    <span class="c">// 1. Load from DB — not from memory (enables crash recovery)</span>
+    <span class="t">KycCaseEntity</span> entity = caseRepository.findByIdWithLock(caseId)
+        .orElseThrow(() -> <span class="k">new</span> <span class="t">CaseNotFoundException</span>(caseId));
+
+    <span class="c">// 2. Rehydrate state machine from persisted status</span>
+    <span class="t">StateMachine</span>&lt;<span class="t">KycStatus</span>, <span class="t">KycEvent</span>&gt; sm = smFactory.getStateMachine();
+    sm.getStateMachineAccessor()
+        .doWithAllRegions(a -> a.resetStateMachine(
+            <span class="k">new</span> <span class="t">DefaultStateMachineContext</span>&lt;&gt;(entity.getStatus(), <span class="k">null</span>, <span class="k">null</span>, <span class="k">null</span>)));
+    sm.start();
+
+    <span class="c">// 3. Apply event</span>
+    sm.getExtendedState().getVariables().putAll(metadata);
+    <span class="t">boolean</span> accepted = sm.sendEvent(<span class="t">Message</span>.&lt;<span class="t">KycEvent</span>&gt;builder()
+        .payload(event).build());
+
+    <span class="k">if</span> (!accepted) {
+      <span class="k">throw new</span> <span class="t">InvalidTransitionException</span>(entity.getStatus(), event);
+    }
+
+    <span class="t">KycStatus</span> newStatus = sm.getState().getId();
+
+    <span class="c">// 4. Persist new state (optimistic lock on version)</span>
+    entity.setStatus(newStatus);
+    entity.setVersion(entity.getVersion() + 1);
+    caseRepository.save(entity);
+
+    <span class="c">// 5. Append-only audit entry</span>
+    transitionRepository.save(<span class="t">KycStateTransition</span>.builder()
+        .caseId(caseId).fromStatus(entity.getStatus())
+        .toStatus(newStatus).event(event.name())
+        .triggeredBy(triggeredBy).reason(reason)
+        .metadata(metadata).build());
+
+    <span class="c">// 6. Outbox entry — atomic with above (same transaction)</span>
+    outboxRepository.save(<span class="t">OutboxEvent</span>.of(
+        <span class="s">"kyc.case.transitioned"</span>, caseId,
+        <span class="t">Map</span>.of(<span class="s">"newStatus"</span>, newStatus, <span class="s">"event"</span>, event)));
+
+    <span class="k">return</span> entity.toDomain();
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 07 DOMAIN ══════════════════ -->
+<div class="page" id="page-domain">
+  <div class="ph">
+    <div class="ph-tag">Section 07 — Domain Model</div>
+    <div class="ph-title">Domain Model</div>
+    <div class="ph-sub">Java 21 records, sealed classes, and enums for a rich, type-safe domain.</div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">Java</span>KycStatus + KycEvent enums</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="c">// kyc-domain</span>
+<span class="k">public enum</span> <span class="t">KycStatus</span> {
+    SUBMITTED, DOCUMENTS_RECEIVED, CHECKS_IN_PROGRESS,
+    PENDING_REVIEW, ESCALATED,
+    AUTO_APPROVED, APPROVED, REJECTED, WITHDRAWN, EXPIRED;
+
+    <span class="k">public boolean</span> <span class="m">isTerminal</span>() {
+        <span class="k">return switch</span> (<span class="k">this</span>) {
+            <span class="k">case</span> APPROVED, AUTO_APPROVED, REJECTED, WITHDRAWN, EXPIRED -> <span class="k">true</span>;
+            <span class="k">default</span> -> <span class="k">false</span>;
+        };
+    }
+    <span class="k">public boolean</span> <span class="m">isAwaitingHuman</span>() {
+        <span class="k">return this</span> == PENDING_REVIEW || <span class="k">this</span> == ESCALATED;
+    }
+}
+
+<span class="k">public enum</span> <span class="t">KycEvent</span> {
+    DOCUMENTS_UPLOADED, DOCUMENT_REJECTED,
+    OCR_COMPLETE, OCR_FAILED,
+    CHECKS_COMPLETE, CHECKS_FAILED,
+    OFFICER_APPROVED, OFFICER_REJECTED, OFFICER_ESCALATED,
+    SENIOR_APPROVED, SENIOR_REJECTED,
+    CUSTOMER_WITHDRAWN, SLA_EXPIRED
+}</pre>
+    </div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-blue">Java</span>RiskScore — sealed class with explainability</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="c">// Java 21 records — immutable, auto-generated equals/hashCode/toString</span>
+<span class="k">public record</span> <span class="t">RiskScore</span>(
+    <span class="t">BigDecimal</span>           value,      <span class="c">// 0.00 – 100.00</span>
+    <span class="t">RiskBand</span>             band,       <span class="c">// LOW / MEDIUM / HIGH / VERY_HIGH</span>
+    <span class="t">boolean</span>              hasSanctionsHit,
+    <span class="t">boolean</span>              hasPepHit,
+    <span class="t">List&lt;RiskFactor&gt;</span>     factors,    <span class="c">// explainability</span>
+    <span class="t">Instant</span>              computedAt
+) {
+    <span class="c">// Compact constructor — validation</span>
+    <span class="k">public</span> <span class="t">RiskScore</span> {
+        <span class="t">Objects</span>.requireNonNull(value, <span class="s">"Risk score value required"</span>);
+        <span class="k">if</span> (value.compareTo(<span class="t">BigDecimal</span>.ZERO) &lt; 0 ||
+            value.compareTo(<span class="k">new</span> <span class="t">BigDecimal</span>(<span class="s">"100"</span>)) &gt; 0) {
+            <span class="k">throw new</span> <span class="t">IllegalArgumentException</span>(<span class="s">"Score must be 0–100"</span>);
+        }
+        factors = <span class="t">List</span>.copyOf(factors); <span class="c">// immutable copy</span>
+    }
+}
+
+<span class="c">// Each factor is auditable and human-readable</span>
+<span class="k">public record</span> <span class="t">RiskFactor</span>(
+    <span class="t">String</span>      name,          <span class="c">// "COUNTRY_RISK", "PEP_MATCH", "DOC_EXPIRY"</span>
+    <span class="t">BigDecimal</span>  weight,        <span class="c">// contribution to total score</span>
+    <span class="t">String</span>      description,   <span class="c">// human-readable explanation</span>
+    <span class="t">Severity</span>    severity       <span class="c">// INFO / WARNING / CRITICAL</span>
+) {}
+
+<span class="k">public enum</span> <span class="t">RiskBand</span> {
+    LOW, MEDIUM, HIGH, VERY_HIGH;
+
+    <span class="k">public static</span> <span class="t">RiskBand</span> <span class="m">from</span>(<span class="t">BigDecimal</span> score) {
+        <span class="k">if</span> (score.compareTo(<span class="k">new</span> <span class="t">BigDecimal</span>(<span class="s">"25"</span>)) &lt; 0)  <span class="k">return</span> LOW;
+        <span class="k">if</span> (score.compareTo(<span class="k">new</span> <span class="t">BigDecimal</span>(<span class="s">"50"</span>)) &lt; 0)  <span class="k">return</span> MEDIUM;
+        <span class="k">if</span> (score.compareTo(<span class="k">new</span> <span class="t">BigDecimal</span>(<span class="s">"75"</span>)) &lt; 0)  <span class="k">return</span> HIGH;
+        <span class="k">return</span> VERY_HIGH;
+    }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 08 SERVICES ══════════════════ -->
+<div class="page" id="page-services">
+  <div class="ph">
+    <div class="ph-tag">Section 08 — Services</div>
+    <div class="ph-title">Core Services</div>
+    <div class="ph-sub">Document processing, checks orchestration, and risk scoring implementations.</div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">Java</span>DocumentService — upload + OCR trigger</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@Service</span>
+<span class="a">@RequiredArgsConstructor</span>
+<span class="k">public class</span> <span class="t">DocumentService</span> {
+
+  <span class="k">private final</span> <span class="t">MinioClient</span>       minioClient;
+  <span class="k">private final</span> <span class="t">DocumentRepository</span> documentRepository;
+  <span class="k">private final</span> <span class="t">TaskRepository</span>    taskRepository;
+  <span class="k">private final</span> <span class="t">VirusScanService</span>  virusScanService;
+
+  <span class="a">@Transactional</span>
+  <span class="k">public</span> <span class="t">Document</span> <span class="m">uploadDocument</span>(<span class="t">UUID</span> caseId, <span class="t">MultipartFile</span> file,
+                                   <span class="t">DocumentType</span> docType) {
+
+    <span class="c">// 1. Validate file type and size</span>
+    <span class="m">validateFile</span>(file);
+
+    <span class="c">// 2. Compute content hash before upload</span>
+    <span class="t">String</span> contentHash = <span class="m">sha256</span>(file.getInputStream());
+
+    <span class="c">// 3. Check for duplicate submission (idempotency)</span>
+    documentRepository.findByContentHash(contentHash, caseId)
+        .ifPresent(d -> { <span class="k">throw new</span> <span class="t">DuplicateDocumentException</span>(d.getId()); });
+
+    <span class="c">// 4. Upload to MinIO — encrypted at rest (server-side AES-256)</span>
+    <span class="t">String</span> minioKey = <span class="s">"kyc/%s/%s/%s"</span>.formatted(
+        caseId, docType.name().toLowerCase(), UUID.randomUUID());
+
+    minioClient.putObject(<span class="t">PutObjectArgs</span>.builder()
+        .bucket(<span class="s">"kyc-documents"</span>)
+        .object(minioKey)
+        .stream(file.getInputStream(), file.getSize(), -1)
+        .contentType(file.getContentType())
+        .serverSideEncryption(<span class="t">ServerSideEncryption</span>.atRest())
+        .build());
+
+    <span class="c">// 5. Save metadata to PostgreSQL (NOT the file)</span>
+    <span class="t">DocumentEntity</span> doc = documentRepository.save(<span class="t">DocumentEntity</span>.builder()
+        .caseId(caseId).docType(docType)
+        .minioKey(minioKey).contentHash(contentHash)
+        .fileSize(file.getSize()).mimeType(file.getContentType())
+        .extractionStatus(ExtractionStatus.PENDING)
+        .build());
+
+    <span class="c">// 6. Enqueue async tasks (virus scan + OCR) in same transaction</span>
+    taskRepository.save(<span class="t">KycTask</span>.forVirusScan(caseId, doc.getId(), minioKey));
+    taskRepository.save(<span class="t">KycTask</span>.forOcr(caseId, doc.getId(), minioKey, docType));
+
+    <span class="k">return</span> doc.toDomain();
+  }
+
+  <span class="c">// Presigned URL — 15-min expiry, never expose minioKey to client</span>
+  <span class="k">public</span> <span class="t">String</span> <span class="m">generateViewUrl</span>(<span class="t">UUID</span> documentId, <span class="t">UUID</span> requestingUser) {
+    <span class="t">DocumentEntity</span> doc = documentRepository.findById(documentId)
+        .orElseThrow(() -> <span class="k">new</span> <span class="t">DocumentNotFoundException</span>(documentId));
+
+    <span class="c">// Log every access — required for compliance</span>
+    auditLogger.logDocumentAccess(documentId, requestingUser, Instant.now());
+
+    <span class="k">return</span> minioClient.getPresignedObjectUrl(<span class="t">GetPresignedObjectUrlArgs</span>.builder()
+        .bucket(<span class="s">"kyc-documents"</span>)
+        .object(doc.getMinioKey())
+        .method(<span class="t">Method</span>.GET)
+        .expiry(15, <span class="t">TimeUnit</span>.MINUTES)
+        .build());
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-blue">Java</span>CheckOrchestrator — parallel execution</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@Service</span>
+<span class="a">@RequiredArgsConstructor</span>
+<span class="k">public class</span> <span class="t">CheckOrchestrator</span> {
+
+  <span class="k">private final</span> <span class="t">SanctionsCheckService</span>   sanctionsCheck;
+  <span class="k">private final</span> <span class="t">PepCheckService</span>          pepCheck;
+  <span class="k">private final</span> <span class="t">AdverseMediaService</span>      adverseMedia;
+  <span class="k">private final</span> <span class="t">CheckResultRepository</span>   resultRepository;
+
+  <span class="c">// Java 21 virtual threads — high concurrency, low overhead</span>
+  <span class="k">private final</span> <span class="t">ExecutorService</span> executor =
+      Executors.newVirtualThreadPerTaskExecutor();
+
+  <span class="k">public</span> <span class="t">CheckResults</span> <span class="m">runAllChecks</span>(<span class="t">KycCase</span> kycCase,
+                                      <span class="t">ExtractedData</span> extractedData) {
+
+    <span class="c">// Run all checks in parallel</span>
+    <span class="t">CompletableFuture</span>&lt;<span class="t">SanctionsResult</span>&gt; sanctionsFuture =
+        <span class="t">CompletableFuture</span>.supplyAsync(
+            () -> sanctionsCheck.check(extractedData), executor);
+
+    <span class="t">CompletableFuture</span>&lt;<span class="t">PepResult</span>&gt; pepFuture =
+        <span class="t">CompletableFuture</span>.supplyAsync(
+            () -> pepCheck.check(extractedData), executor);
+
+    <span class="t">CompletableFuture</span>&lt;<span class="t">AdverseMediaResult</span>&gt; mediaFuture =
+        <span class="t">CompletableFuture</span>.supplyAsync(
+            () -> adverseMedia.check(extractedData), executor);
+
+    <span class="c">// Wait for all, handle individual failures</span>
+    <span class="t">CheckResults</span> results = <span class="k">new</span> <span class="t">CheckResults</span>(
+        <span class="m">getOrError</span>(sanctionsFuture, <span class="s">"SANCTIONS"</span>),
+        <span class="m">getOrError</span>(pepFuture,      <span class="s">"PEP"</span>),
+        <span class="m">getOrError</span>(mediaFuture,    <span class="s">"ADVERSE_MEDIA"</span>)
+    );
+
+    <span class="c">// Persist all results — immutable record</span>
+    resultRepository.save(<span class="t">CheckResultEntity</span>.from(kycCase.id(), results));
+    <span class="k">return</span> results;
+  }
+
+  <span class="k">private</span> &lt;<span class="t">T</span>&gt; <span class="t">T</span> <span class="m">getOrError</span>(<span class="t">CompletableFuture</span>&lt;<span class="t">T</span>&gt; future, <span class="t">String</span> checkName) {
+    <span class="k">try</span> {
+      <span class="k">return</span> future.get(10, <span class="t">TimeUnit</span>.SECONDS);
+    } <span class="k">catch</span> (<span class="t">TimeoutException</span> e) {
+      <span class="k">throw new</span> <span class="t">CheckTimeoutException</span>(checkName);
+    } <span class="k">catch</span> (<span class="t">Exception</span> e) {
+      <span class="k">throw new</span> <span class="t">CheckFailedException</span>(checkName, e);
+    }
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-gold">Java</span>SanctionsCheckService — fuzzy name matching</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@Service</span>
+<span class="k">public class</span> <span class="t">SanctionsCheckService</span> {
+
+  <span class="k">private static final double</span> MATCH_THRESHOLD = 0.92; <span class="c">// Jaro-Winkler</span>
+
+  <span class="k">public</span> <span class="t">SanctionsResult</span> <span class="m">check</span>(<span class="t">ExtractedData</span> data) {
+    <span class="t">List</span>&lt;<span class="t">String</span>&gt; candidateNames = <span class="m">buildNameVariants</span>(
+        data.firstName(), data.lastName(), data.dateOfBirth());
+
+    <span class="t">List</span>&lt;<span class="t">SanctionsMatch</span>&gt; matches = candidateNames.stream()
+        .flatMap(name -> sanctionsList.stream()
+            .filter(entry -> <span class="m">jaroWinkler</span>(name, entry.name()) >= MATCH_THRESHOLD)
+            .map(entry -> <span class="k">new</span> <span class="t">SanctionsMatch</span>(entry, name,
+                <span class="m">jaroWinkler</span>(name, entry.name()))))
+        .toList();
+
+    <span class="k">return new</span> <span class="t">SanctionsResult</span>(
+        matches.isEmpty() ? <span class="t">CheckStatus</span>.CLEAR : <span class="t">CheckStatus</span>.HIT,
+        matches,
+        <span class="t">Instant</span>.now()
+    );
+  }
+
+  <span class="c">// OFAC SDN list cached in Redis, refreshed nightly by Spring Batch</span>
+  <span class="k">private</span> <span class="t">List</span>&lt;<span class="t">SanctionsEntry</span>&gt; sanctionsList; <span class="c">// injected from Redis cache</span>
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 09 API ══════════════════ -->
+<div class="page" id="page-api">
+  <div class="ph">
+    <div class="ph-tag">Section 09 — API</div>
+    <div class="ph-title">REST API Design</div>
+    <div class="ph-sub">Full endpoint specification with OpenAPI annotations, validation, and idempotency.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">API surface — all endpoints</div>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Role</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge b-green">POST</span></td><td>/v1/kyc/cases</td><td>CUSTOMER</td><td>Submit new KYC application</td></tr>
+        <tr><td><span class="badge b-blue">GET</span></td><td>/v1/kyc/cases/{id}</td><td>CUSTOMER, OFFICER</td><td>Get case detail + current status</td></tr>
+        <tr><td><span class="badge b-blue">GET</span></td><td>/v1/kyc/cases/{id}/history</td><td>OFFICER, ADMIN</td><td>Full immutable audit trail</td></tr>
+        <tr><td><span class="badge b-green">POST</span></td><td>/v1/kyc/cases/{id}/documents</td><td>CUSTOMER</td><td>Upload document (multipart)</td></tr>
+        <tr><td><span class="badge b-blue">GET</span></td><td>/v1/kyc/cases/{id}/documents/{docId}/view-url</td><td>OFFICER</td><td>Presigned view URL (15min)</td></tr>
+        <tr><td><span class="badge b-green">POST</span></td><td>/v1/kyc/cases/{id}/decision</td><td>OFFICER</td><td>Submit approval/rejection</td></tr>
+        <tr><td><span class="badge b-blue">GET</span></td><td>/v1/kyc/review-queue</td><td>OFFICER</td><td>Officer's pending review queue</td></tr>
+        <tr><td><span class="badge b-green">POST</span></td><td>/v1/kyc/cases/{id}/assign</td><td>ADMIN</td><td>Assign case to officer</td></tr>
+        <tr><td><span class="badge b-blue">GET</span></td><td>/v1/kyc/cases/{id}/risk-report</td><td>OFFICER, ADMIN</td><td>Full risk score + factors</td></tr>
+        <tr><td><span class="badge b-green">POST</span></td><td>/v1/kyc/cases/{id}/withdraw</td><td>CUSTOMER</td><td>Customer withdraws application</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">Java</span>KycCaseController.java</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@RestController</span>
+<span class="a">@RequestMapping</span>(<span class="s">"/v1/kyc/cases"</span>)
+<span class="a">@RequiredArgsConstructor</span>
+<span class="a">@Tag</span>(name = <span class="s">"KYC Cases"</span>)
+<span class="k">public class</span> <span class="t">KycCaseController</span> {
+
+  <span class="k">private final</span> <span class="t">KycCaseService</span>    caseService;
+  <span class="k">private final</span> <span class="t">IdempotencyService</span> idempotency;
+
+  <span class="a">@PostMapping</span>
+  <span class="a">@PreAuthorize</span>(<span class="s">"hasRole('CUSTOMER')"</span>)
+  <span class="k">public</span> <span class="t">ResponseEntity</span>&lt;<span class="t">KycCaseResponse</span>&gt; <span class="m">createCase</span>(
+      <span class="a">@RequestBody</span> <span class="a">@Valid</span> <span class="t">CreateKycCaseRequest</span> req,
+      <span class="a">@RequestHeader</span>(<span class="s">"Idempotency-Key"</span>) <span class="t">String</span> idempKey,
+      <span class="a">@AuthenticationPrincipal</span> <span class="t">Jwt</span> jwt) {
+
+    <span class="c">// Check idempotency — Redis-backed, 24h TTL</span>
+    <span class="k">return</span> idempotency.executeOnce(idempKey, () -> {
+      <span class="t">KycCase</span> created = caseService.createCase(
+          <span class="t">UUID</span>.fromString(jwt.getSubject()), req);
+      <span class="k">return</span> <span class="t">ResponseEntity</span>.status(<span class="t">HttpStatus</span>.CREATED)
+          .body(<span class="t">KycCaseResponse</span>.from(created));
+    });
+  }
+
+  <span class="a">@PostMapping</span>(<span class="s">"/{id}/decision"</span>)
+  <span class="a">@PreAuthorize</span>(<span class="s">"hasRole('COMPLIANCE_OFFICER')"</span>)
+  <span class="a">@AuditLog</span>(action = <span class="s">"CASE_DECISION"</span>)  <span class="c">// custom annotation</span>
+  <span class="k">public</span> <span class="t">ResponseEntity</span>&lt;<span class="t">KycCaseResponse</span>&gt; <span class="m">submitDecision</span>(
+      <span class="a">@PathVariable</span> <span class="t">UUID</span> id,
+      <span class="a">@RequestBody</span> <span class="a">@Valid</span> <span class="t">DecisionRequest</span> req,
+      <span class="a">@AuthenticationPrincipal</span> <span class="t">Jwt</span> jwt) {
+
+    <span class="t">KycEvent</span> event = req.decision() == <span class="t">Decision</span>.APPROVED
+        ? <span class="t">KycEvent</span>.OFFICER_APPROVED : <span class="t">KycEvent</span>.OFFICER_REJECTED;
+
+    <span class="t">KycCase</span> updated = caseService.applyEvent(
+        id, event, jwt.getSubject(), req.reason(), <span class="t">Map</span>.of());
+
+    <span class="k">return</span> <span class="t">ResponseEntity</span>.ok(<span class="t">KycCaseResponse</span>.from(updated));
+  }
+}
+
+<span class="c">// Request DTO — validation annotations</span>
+<span class="k">public record</span> <span class="t">DecisionRequest</span>(
+    <span class="a">@NotNull</span>  <span class="t">Decision</span> decision,
+    <span class="a">@NotBlank</span> <span class="a">@Size</span>(min = 10, max = 2000) <span class="t">String</span>   reason
+) {}</pre>
+    </div>
+  </div>
+
+  <div class="callout callout-tip"><span>✓</span><span>Every mutating endpoint requires an <code>Idempotency-Key</code> header. This prevents duplicate submissions from mobile clients with unreliable connectivity — a common issue in emerging markets where banking apps are often used.</span></div>
+</div>
+
+<!-- ══════════════════ 10 SECURITY ══════════════════ -->
+<div class="page" id="page-security">
+  <div class="ph">
+    <div class="ph-tag">Section 10 — Security</div>
+    <div class="ph-title">Security & Compliance</div>
+    <div class="ph-sub">OAuth2, mTLS, Vault, encryption, and regulatory data controls.</div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">Java</span>SecurityConfig.java — OAuth2 Resource Server</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@Configuration</span>
+<span class="a">@EnableWebSecurity</span>
+<span class="a">@EnableMethodSecurity</span>
+<span class="k">public class</span> <span class="t">SecurityConfig</span> {
+
+  <span class="a">@Bean</span>
+  <span class="k">public</span> <span class="t">SecurityFilterChain</span> <span class="m">filterChain</span>(<span class="t">HttpSecurity</span> http) <span class="k">throws</span> <span class="t">Exception</span> {
+    <span class="k">return</span> http
+      .csrf(<span class="t">AbstractHttpConfigurer</span>::disable)   <span class="c">// stateless JWT API</span>
+      .sessionManagement(s -> s.sessionCreationPolicy(<span class="t">STATELESS</span>))
+      .authorizeHttpRequests(auth -> auth
+        .requestMatchers(<span class="s">"/actuator/health"</span>).permitAll()
+        .requestMatchers(<span class="s">"/v1/kyc/**"</span>).authenticated()
+        .anyRequest().denyAll()
+      )
+      .oauth2ResourceServer(oauth2 -> oauth2
+        .jwt(jwt -> jwt.jwtAuthenticationConverter(<span class="m">jwtConverter</span>()))
+      )
+      <span class="c">// mTLS for service-to-service calls</span>
+      .x509(x509 -> x509.subjectPrincipalRegex(<span class="s">"CN=(.*?),"</span>))
+      .build();
+  }
+
+  <span class="a">@Bean</span>
+  <span class="k">public</span> <span class="t">JwtAuthenticationConverter</span> <span class="m">jwtConverter</span>() {
+    <span class="t">JwtGrantedAuthoritiesConverter</span> conv = <span class="k">new</span> <span class="t">JwtGrantedAuthoritiesConverter</span>();
+    conv.setAuthoritiesClaimName(<span class="s">"roles"</span>);          <span class="c">// Keycloak claim</span>
+    conv.setAuthorityPrefix(<span class="s">"ROLE_"</span>);
+    <span class="t">JwtAuthenticationConverter</span> jwtConv = <span class="k">new</span> <span class="t">JwtAuthenticationConverter</span>();
+    jwtConv.setJwtGrantedAuthoritiesConverter(conv);
+    <span class="k">return</span> jwtConv;
+  }
+
+  <span class="c">// Tenant context from JWT — set in PostgreSQL for RLS</span>
+  <span class="a">@Bean</span>
+  <span class="k">public</span> <span class="t">FilterRegistrationBean</span>&lt;<span class="t">TenantContextFilter</span>&gt; <span class="m">tenantFilter</span>() {
+    <span class="c">// Extracts tenant_id from JWT, sets 'app.current_tenant' in DB session</span>
+    <span class="k">return new</span> <span class="t">FilterRegistrationBean</span>&lt;&gt;(<span class="k">new</span> <span class="t">TenantContextFilter</span>());
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Encryption layers</div>
+    <table>
+      <thead><tr><th>Data</th><th>Encryption</th><th>Key management</th></tr></thead>
+      <tbody>
+        <tr><td>Documents in MinIO</td><td>AES-256 server-side encryption</td><td>MinIO KMS → Vault-backed</td></tr>
+        <tr><td>PII fields in PostgreSQL</td><td>pgcrypto column encryption for name, DOB, ID number</td><td>Vault transit secrets engine</td></tr>
+        <tr><td>API communications</td><td>TLS 1.3 (client → server), mTLS (service → service)</td><td>Cert rotation via Vault PKI</td></tr>
+        <tr><td>Kafka messages</td><td>TLS in transit, payload encryption for PII fields</td><td>Vault transit</td></tr>
+        <tr><td>Secrets in config</td><td>Never in config files — Vault dynamic secrets</td><td>AppRole, auto-rotation</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout callout-warn"><span>⚠</span><span><strong>Data retention:</strong> KYC records must be retained for a minimum of 5 years post customer relationship end (MAS Notice 626, FATF recommendations). Implement a retention service that moves records to a cold, immutable store after active period — but never deletes before the mandatory window. Build the deletion workflow on day one — retrofitting it is costly.</span></div>
+</div>
+
+<!-- ══════════════════ 11 ASYNC ══════════════════ -->
+<div class="page" id="page-async">
+  <div class="ph">
+    <div class="ph-tag">Section 11 — Async</div>
+    <div class="ph-title">Async Processing & Retry</div>
+    <div class="ph-sub">Outbox pattern, task queue, exponential backoff, and Kafka event handling.</div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">Java</span>OutboxPublisher — polls every 5s</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@Component</span>
+<span class="a">@RequiredArgsConstructor</span>
+<span class="k">public class</span> <span class="t">OutboxPublisher</span> {
+
+  <span class="k">private final</span> <span class="t">OutboxRepository</span>    outboxRepository;
+  <span class="k">private final</span> <span class="t">KafkaTemplate</span>&lt;<span class="t">String</span>, <span class="t">String</span>&gt; kafkaTemplate;
+  <span class="k">private final</span> <span class="t">ObjectMapper</span>        objectMapper;
+
+  <span class="a">@Scheduled</span>(fixedDelay = 5000) <span class="c">// every 5 seconds</span>
+  <span class="a">@Transactional</span>
+  <span class="k">public void</span> <span class="m">publishPendingEvents</span>() {
+    <span class="t">List</span>&lt;<span class="t">OutboxEvent</span>&gt; pending = outboxRepository
+        .findUnpublished(<span class="t">PageRequest</span>.of(0, 100)); <span class="c">// batch of 100</span>
+
+    <span class="k">for</span> (<span class="t">OutboxEvent</span> event : pending) {
+      <span class="k">try</span> {
+        kafkaTemplate.send(
+            event.getKafkaTopic(),
+            event.getAggregateId().toString(),  <span class="c">// partition key</span>
+            objectMapper.writeValueAsString(event.getPayload())
+        ).get(5, <span class="t">TimeUnit</span>.SECONDS); <span class="c">// synchronous confirm</span>
+
+        event.setPublishedAt(<span class="t">Instant</span>.now());
+        outboxRepository.save(event);
+
+      } <span class="k">catch</span> (<span class="t">Exception</span> e) {
+        <span class="c">// Log and continue — next poll will retry</span>
+        log.error(<span class="s">"Failed to publish outbox event {}"</span>, event.getId(), e);
+      }
+    }
+  }
+}</pre>
+    </div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-blue">Java</span>TaskRetryScheduler — exponential backoff</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@Component</span>
+<span class="a">@RequiredArgsConstructor</span>
+<span class="k">public class</span> <span class="t">TaskRetryScheduler</span> {
+
+  <span class="k">private final</span> <span class="t">TaskRepository</span>    taskRepository;
+  <span class="k">private final</span> <span class="t">TaskExecutorFactory</span> executorFactory;
+  <span class="k">private final</span> <span class="t">KycCaseService</span>    caseService;
+
+  <span class="a">@Scheduled</span>(fixedDelay = 30_000) <span class="c">// every 30 seconds</span>
+  <span class="a">@Transactional</span>
+  <span class="k">public void</span> <span class="m">retryDueTasks</span>() {
+    <span class="t">List</span>&lt;<span class="t">KycTask</span>&gt; due = taskRepository.findRetryableTasks(
+        <span class="t">Instant</span>.now(), <span class="t">PageRequest</span>.of(0, 50));
+
+    <span class="k">for</span> (<span class="t">KycTask</span> task : due) {
+      <span class="k">try</span> {
+        executorFactory.getExecutor(task.getTaskType()).execute(task);
+        task.setStatus(<span class="t">TaskStatus</span>.COMPLETED);
+        task.setCompletedAt(<span class="t">Instant</span>.now());
+
+      } <span class="k">catch</span> (<span class="t">RetryableException</span> e) {
+        <span class="c">// Exponential backoff: 30s, 60s, 120s, 240s, 480s</span>
+        <span class="k">long</span> backoffSeconds = (<span class="k">long</span>) <span class="t">Math</span>.pow(2, task.getRetryCount()) * 30;
+        task.setRetryCount(task.getRetryCount() + 1);
+        task.setNextRetryAt(<span class="t">Instant</span>.now().plusSeconds(backoffSeconds));
+        task.setErrorDetail(e.getMessage());
+
+      } <span class="k">catch</span> (<span class="t">NonRetryableException</span> e) {
+        <span class="c">// Definitive failure — escalate case</span>
+        task.setStatus(<span class="t">TaskStatus</span>.FAILED);
+        caseService.escalate(task.getCaseId(),
+            <span class="s">"Task %s failed permanently: %s"</span>.formatted(
+                task.getTaskType(), e.getMessage()));
+      }
+
+      taskRepository.save(task);
+    }
+  }
+}
+
+<span class="c">// Spring Retry for external API calls (sanctions API, etc.)</span>
+<span class="a">@Retryable</span>(
+    retryFor = { <span class="t">ExternalServiceException</span>.class },
+    maxAttempts = 3,
+    backoff = <span class="a">@Backoff</span>(delay = 1000, multiplier = 2.0)
+)
+<span class="k">public</span> <span class="t">SanctionsResult</span> <span class="m">callExternalSanctionsApi</span>(<span class="t">String</span> name) { ... }</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 12 TESTING ══════════════════ -->
+<div class="page" id="page-testing">
+  <div class="ph">
+    <div class="ph-tag">Section 12 — Testing</div>
+    <div class="ph-title">Testing Strategy</div>
+    <div class="ph-sub">Unit, integration, contract, and end-to-end testing — the full pyramid.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Testing pyramid — target coverage</div>
+    <table>
+      <thead><tr><th>Layer</th><th>Framework</th><th>What to test</th><th>Target</th></tr></thead>
+      <tbody>
+        <tr><td>Unit</td><td>JUnit 5 + Mockito</td><td>Domain logic, state machine guards, risk score computation, name matching</td><td>90%+ domain module</td></tr>
+        <tr><td>Integration</td><td>Testcontainers + Spring Boot Test</td><td>Full service + real Postgres + real Kafka + real Redis</td><td>All happy paths + key failure paths</td></tr>
+        <tr><td>Contract</td><td>Spring Cloud Contract</td><td>API contracts with downstream consumers (core banking, notification)</td><td>All published events</td></tr>
+        <tr><td>E2E</td><td>REST Assured + Testcontainers</td><td>Full KYC journey from submit to decision</td><td>5 key user journeys</td></tr>
+        <tr><td>Performance</td><td>Gatling</td><td>1000 concurrent onboardings, retry storm simulation</td><td>p99 &lt; 2s for submit</td></tr>
+        <tr><td>Security</td><td>OWASP ZAP + Checkov (IaC)</td><td>OWASP Top 10, infrastructure misconfigurations</td><td>Zero high findings</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">Java</span>Integration test — full KYC journey</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre><span class="a">@SpringBootTest</span>(webEnvironment = RANDOM_PORT)
+<span class="a">@Testcontainers</span>
+<span class="k">class</span> <span class="t">KycJourneyIntegrationTest</span> {
+
+  <span class="a">@Container</span>
+  <span class="k">static</span> <span class="t">PostgreSQLContainer</span>&lt;?&gt; postgres =
+      <span class="k">new</span> <span class="t">PostgreSQLContainer</span>&lt;&gt;(<span class="s">"postgres:16"</span>);
+
+  <span class="a">@Container</span>
+  <span class="k">static</span> <span class="t">KafkaContainer</span> kafka =
+      <span class="k">new</span> <span class="t">KafkaContainer</span>(<span class="t">DockerImageName</span>.parse(<span class="s">"confluentinc/cp-kafka:7.6"</span>));
+
+  <span class="a">@Container</span>
+  <span class="k">static</span> <span class="t">GenericContainer</span>&lt;?&gt; redis =
+      <span class="k">new</span> <span class="t">GenericContainer</span>&lt;&gt;(<span class="s">"redis:7"</span>).withExposedPorts(6379);
+
+  <span class="a">@Test</span>
+  <span class="k">void</span> <span class="m">fullKycJourney_lowRisk_autoApproved</span>() {
+    <span class="c">// 1. Submit KYC case</span>
+    <span class="t">String</span> caseId = given()
+        .header(<span class="s">"Authorization"</span>, customerToken())
+        .header(<span class="s">"Idempotency-Key"</span>, UUID.randomUUID().toString())
+        .body(<span class="m">validApplicationRequest</span>())
+      .when().post(<span class="s">"/v1/kyc/cases"</span>)
+      .then().statusCode(201)
+      .extract().path(<span class="s">"id"</span>);
+
+    <span class="c">// 2. Upload passport document</span>
+    given().header(<span class="s">"Authorization"</span>, customerToken())
+        .multiPart(<span class="s">"file"</span>, <span class="m">validPassportFile</span>())
+        .multiPart(<span class="s">"docType"</span>, <span class="s">"PASSPORT"</span>)
+      .when().post(<span class="s">"/v1/kyc/cases/{id}/documents"</span>, caseId)
+      .then().statusCode(201);
+
+    <span class="c">// 3. Wait for async processing (OCR + checks + risk scoring)</span>
+    await().atMost(30, SECONDS).until(() -> {
+      <span class="t">String</span> status = given()
+          .header(<span class="s">"Authorization"</span>, officerToken())
+        .when().get(<span class="s">"/v1/kyc/cases/{id}"</span>, caseId)
+        .then().extract().path(<span class="s">"status"</span>);
+      <span class="k">return</span> <span class="s">"AUTO_APPROVED"</span>.equals(status)
+          || <span class="s">"PENDING_REVIEW"</span>.equals(status);
+    });
+
+    <span class="c">// 4. Assert final state and audit trail completeness</span>
+    given().header(<span class="s">"Authorization"</span>, adminToken())
+      .when().get(<span class="s">"/v1/kyc/cases/{id}/history"</span>, caseId)
+      .then()
+        .body(<span class="s">"transitions.size()"</span>, greaterThanOrEqualTo(3))
+        .body(<span class="s">"transitions[0].toStatus"</span>, equalTo(<span class="s">"DOCUMENTS_RECEIVED"</span>))
+        .body(<span class="s">"transitions[1].toStatus"</span>, equalTo(<span class="s">"CHECKS_IN_PROGRESS"</span>));
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 13 CICD ══════════════════ -->
+<div class="page" id="page-cicd">
+  <div class="ph">
+    <div class="ph-tag">Section 13 — CI/CD</div>
+    <div class="ph-title">CI/CD Pipeline</div>
+    <div class="ph-sub">GitHub Actions pipeline from commit to production-ready image.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Pipeline stages</div>
+    <div class="arch" style="font-size:11px">
+<span class="gl">PR opened / pushed</span>
+       │
+  <span class="hl">Compile & test</span>
+  └── mvn clean verify -pl kyc-domain,kyc-application
+  └── JUnit 5 unit tests (domain + application layers)
+  └── Checkstyle + SpotBugs static analysis
+       │
+  <span class="hl">Integration tests</span>
+  └── mvn verify -P integration-test
+  └── Testcontainers: Postgres + Kafka + Redis
+  └── Spring Boot Test full context
+       │
+  <span class="hl">Security scan</span>
+  └── OWASP Dependency Check (CVE scan on deps)
+  └── Trivy container image scan
+  └── Checkov IaC scan (Terraform / k8s manifests)
+       │
+  <span class="hl">Build & publish</span>   <span class="c">(on merge to main)</span>
+  └── mvn package -DskipTests
+  └── docker build (multi-stage, distroless base)
+  └── docker push → internal registry (Harbor)
+       │
+  <span class="hl">Deploy to staging</span>
+  └── ArgoCD GitOps: update image tag in k8s manifests
+  └── Kubernetes rolling update (maxUnavailable: 0)
+  └── Smoke tests (REST Assured): 5 critical paths
+       │
+  <span class="hl">Deploy to production</span>
+  └── Manual approval gate (compliance sign-off)
+  └── ArgoCD sync → production namespace
+  └── Canary: 10% traffic → monitor 15min → 100%
+  └── Automated rollback on error rate > 1%</div>
+  </div>
+
+  <div class="acc" onclick="togAcc(this)">
+    <button class="acc-hdr"><span class="acc-left"><span class="badge b-rust">YAML</span>GitHub Actions — ci.yml</span><span class="acc-arr">▼</span></button>
+    <div class="acc-body">
+<pre>name: KYC Platform CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Unit tests
+        run: mvn clean verify -pl kyc-domain,kyc-application
+
+      - name: Integration tests
+        run: mvn verify -P integration-test
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: <span class="s">"false"</span>
+
+      - name: OWASP dependency check
+        run: mvn org.owasp:dependency-check-maven:check
+             -DfailBuildOnCVSS=7
+
+      - name: Build Docker image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          docker build \
+            --build-arg BUILD_VERSION=${{ github.sha }} \
+            -t harbor.bank.internal/kyc-platform:${{ github.sha }} \
+            -f docker/Dockerfile .
+
+      - name: Trivy image scan
+        if: github.ref == 'refs/heads/main'
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: harbor.bank.internal/kyc-platform:${{ github.sha }}
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ 14 OBSERVABILITY ══════════════════ -->
+<div class="page" id="page-observability">
+  <div class="ph">
+    <div class="ph-tag">Section 14 — Observability</div>
+    <div class="ph-title">Observability</div>
+    <div class="ph-sub">Metrics, logs, traces, and dashboards — full on-premise stack.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Key business metrics to instrument</div>
+    <pre><span class="c">// Micrometer — auto-exported to Prometheus</span>
+<span class="a">@Component</span>
+<span class="k">public class</span> <span class="t">KycMetrics</span> {
+
+  <span class="k">private final</span> <span class="t">Counter</span>   casesSubmitted;
+  <span class="k">private final</span> <span class="t">Counter</span>   casesApproved;
+  <span class="k">private final</span> <span class="t">Counter</span>   casesRejected;
+  <span class="k">private final</span> <span class="t">Timer</span>    ocrDuration;
+  <span class="k">private final</span> <span class="t">Timer</span>    checksDuration;
+  <span class="k">private final</span> <span class="t">Gauge</span>    pendingReviewQueue;
+  <span class="k">private final</span> <span class="t">Gauge</span>    slasAtRisk;         <span class="c">// cases within 2h of SLA breach</span>
+
+  <span class="c">// Alert rules in Prometheus:</span>
+  <span class="c">// ALERT: pendingReviewQueue > 50 for 10min → page on-call</span>
+  <span class="c">// ALERT: slasAtRisk > 5 → page compliance manager</span>
+  <span class="c">// ALERT: ocrDuration p99 > 30s → page infra</span>
+  <span class="c">// ALERT: sanctionsCheckErrors > 0 for 5min → page immediately</span>
+}</pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Distributed tracing — correlation ID</div>
+    <pre><span class="c">// Every KYC request carries a trace ID through all services</span>
+<span class="c">// Micrometer Tracing (Brave/Zipkin) — auto-instruments Spring components</span>
+
+<span class="c"># application.yml</span>
+management:
+  tracing:
+    sampling.probability: 1.0  <span class="c"># 100% sampling in banking — full audit trail</span>
+  zipkin:
+    tracing.endpoint: http://zipkin:9411/api/v2/spans
+
+logging:
+  pattern:
+    correlation: <span class="s">"[%X{traceId},%X{spanId}] "</span>  <span class="c"># trace ID in every log line</span></pre>
+    <div class="callout callout-info"><span>ℹ</span><span>Use 100% trace sampling in a KYC system — unlike high-traffic e-commerce, KYC volumes are low enough that full tracing is feasible and gives you a complete audit trail of every operation end-to-end.</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Grafana dashboard — what to build</div>
+    <ul class="checklist">
+      <li>KYC funnel: submissions → documents received → checks complete → approved/rejected (conversion per stage)</li>
+      <li>Review queue depth over time — rising queue = staffing signal</li>
+      <li>SLA breach risk — cases within 2 hours of deadline</li>
+      <li>OCR success/failure rate — document quality signal</li>
+      <li>Sanctions/PEP hit rate — fraud signal, unusual spikes need investigation</li>
+      <li>Risk score distribution — histogram, tracks population shift over time</li>
+      <li>Task retry rate — infrastructure health signal</li>
+      <li>Per-officer decision throughput — workload balancing</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ══════════════════ 15 CHECKLIST ══════════════════ -->
+<div class="page" id="page-checklist">
+  <div class="ph">
+    <div class="ph-tag">Section 15 — Compliance</div>
+    <div class="ph-title">Compliance Checklist</div>
+    <div class="ph-sub">Everything a regulator will ask for. Build this from day one, not as an afterthought.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Data & privacy</div>
+    <ul class="checklist">
+      <li>All PII fields encrypted at rest (pgcrypto or application-level)</li>
+      <li>Document files encrypted in object storage (AES-256)</li>
+      <li>Data residency: no PII leaves the regulated geographic boundary</li>
+      <li>Retention policy implemented: 5+ years post-relationship, automated purge after</li>
+      <li>Right to erasure: workflow exists for deletion requests (with regulatory override flag)</li>
+      <li>Data minimisation: only collect fields required for KYC — no extras</li>
+      <li>DPIA (Data Protection Impact Assessment) documented and signed off</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Audit & traceability</div>
+    <ul class="checklist">
+      <li>Every state transition recorded in append-only audit log</li>
+      <li>Every document access logged (who, when, from where)</li>
+      <li>Every human decision includes mandatory reason text</li>
+      <li>Audit log is tamper-evident (DB user has INSERT only, no UPDATE/DELETE)</li>
+      <li>Audit log retained separately from operational DB — different backup policy</li>
+      <li>Full trace ID correlation across all services for every KYC case</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Checks & screening</div>
+    <ul class="checklist">
+      <li>Sanctions lists updated at least daily (OFAC, UN, EU, local regulator)</li>
+      <li>PEP list maintained and version-controlled</li>
+      <li>Fuzzy name matching algorithm documented and threshold justified</li>
+      <li>All check results stored with full detail (not just pass/fail)</li>
+      <li>False positive rate tracked and reported — regulators will ask</li>
+      <li>Ongoing monitoring: re-screen existing customers on list updates</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Security</div>
+    <ul class="checklist">
+      <li>Penetration test completed before go-live, findings remediated</li>
+      <li>OWASP Top 10 addressed in security review</li>
+      <li>No secrets in code, config files, or container images — all from Vault</li>
+      <li>Role-based access control: least privilege per role</li>
+      <li>MFA enforced for all compliance officer accounts</li>
+      <li>API rate limiting per customer and per officer</li>
+      <li>Vulnerability scanning on container images in CI pipeline</li>
+    </ul>
+  </div>
+
+  <div class="callout callout-crit"><span>!</span><span><strong>Regulatory submission checklist:</strong> Before go-live, prepare a regulatory package: data flow diagrams, retention policy document, risk scoring methodology explanation, sanctions screening process documentation, staff training records, and incident response plan. Regulators will request all of these during examination.</span></div>
+</div>
+
+</main>
+</div>
+
+<script>
+function show(section) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + section).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+function togAcc(el) {
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>

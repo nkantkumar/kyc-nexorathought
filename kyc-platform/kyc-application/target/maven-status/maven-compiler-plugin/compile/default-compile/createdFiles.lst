@@ -1,0 +1,4 @@
+com/bank/kyc/application/service/KycCaseService.class
+com/bank/kyc/application/port/out/OutboxRepository.class
+com/bank/kyc/application/port/out/KycCaseRepository.class
+com/bank/kyc/application/port/out/TaskRepository.class
